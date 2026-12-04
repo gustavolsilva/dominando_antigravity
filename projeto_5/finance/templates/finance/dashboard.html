@@ -1,0 +1,237 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Dashboard | Meus Gastos{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1 fw-bold">Dashboard Analítico</h1>
+        <p class="text-muted mb-0 small">Visão geral de receitas, despesas e distribuição por categoria.</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <form method="get" class="d-flex align-items-center gap-2">
+            <select name="period" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="all" {% if selected_period == 'all' %}selected{% endif %}>Todos os períodos</option>
+                {% for m in available_months %}
+                    <option value="{{ m }}" {% if selected_period == m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#quickAddModal">
+            <i class="bi bi-plus-lg me-1"></i>Novo Lançamento
+        </button>
+        <a href="{% url 'finance:csv_import' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-upload me-1"></i>Importar CSV
+        </a>
+    </div>
+</div>
+
+{% if uncategorized_count > 0 %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <div>
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Você tem <strong>{{ uncategorized_count }}</strong> lançamento(s) sem categoria neste período.
+    </div>
+    <a href="{% url 'finance:transaction_list' %}?category=none" class="btn btn-sm btn-warning">Classificar agora</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted small fw-semibold text-uppercase">Receitas</div>
+            <div class="kpi-value text-success mt-1">R$ {{ total_income|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted small fw-semibold text-uppercase">Despesas</div>
+            <div class="kpi-value text-danger mt-1">R$ {{ total_expense|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <div class="text-muted small fw-semibold text-uppercase">Saldo do Período</div>
+            <div class="kpi-value mt-1 {% if balance >= 0 %}text-primary{% else %}text-danger{% endif %}">
+                R$ {{ balance|floatformat:2 }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Despesas por Categoria</h2>
+                <span class="badge bg-light text-dark border">
+                    {% if category_chart_data.type == 'doughnut' %}Rosca (≤ 4){% else %}Barras Horizontais (> 4){% endif %}
+                </span>
+            </div>
+            {% if expense_breakdown %}
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            {% else %}
+                <p class="text-muted small my-auto text-center py-5">Nenhuma despesa registrada neste período.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h2 class="h6 fw-bold mb-3">Evolução Mensal (Receitas vs. Despesas)</h2>
+            {% if monthly_chart_data.labels %}
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            {% else %}
+                <p class="text-muted small my-auto text-center py-5">Sem dados mensais suficientes.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <h2 class="h6 fw-bold mb-3">Resumo de Despesas por Categoria</h2>
+    {% if expense_breakdown %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">% das Despesas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in expense_breakdown %}
+                        <tr>
+                            <td>
+                                <span class="color-dot" style="background-color: {{ item.color }};"></span>
+                                {{ item.name }}
+                            </td>
+                            <td class="text-end fw-semibold">R$ {{ item.total|floatformat:2 }}</td>
+                            <td class="text-end text-muted">{{ item.pct }}%</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted small mb-0">Nenhuma despesa para exibir.</p>
+    {% endif %}
+</div>
+
+<!-- Modal Novo Lançamento -->
+<div class="modal fade" id="quickAddModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'finance:transaction_list' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'finance:dashboard' %}?period={{ selected_period }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Novo Lançamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Data</label>
+                        {{ quick_form.date }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descrição</label>
+                        {{ quick_form.description }}
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Valor (R$)</label>
+                            {{ quick_form.amount }}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Tipo</label>
+                            {{ quick_form.kind }}
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Categoria</label>
+                        {{ quick_form.category }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{ category_chart_data|json_script:"category-chart-data" }}
+{{ monthly_chart_data|json_script:"monthly-chart-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const catEl = document.getElementById('categoryChart');
+    if (catEl) {
+        const catData = JSON.parse(document.getElementById('category-chart-data').textContent);
+        const isBar = catData.type === 'bar';
+        new Chart(catEl, {
+            type: catData.type,
+            data: {
+                labels: catData.labels,
+                datasets: [{
+                    label: 'Despesas (R$)',
+                    data: catData.values,
+                    backgroundColor: catData.colors,
+                    borderWidth: isBar ? 0 : 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: isBar ? 'y' : 'x',
+                plugins: {
+                    legend: { display: !isBar, position: 'bottom' }
+                },
+                scales: isBar ? {
+                    x: { beginAtZero: true }
+                } : {}
+            }
+        });
+    }
+
+    const monthlyEl = document.getElementById('monthlyChart');
+    if (monthlyEl) {
+        const mData = JSON.parse(document.getElementById('monthly-chart-data').textContent);
+        new Chart(monthlyEl, {
+            type: 'bar',
+            data: {
+                labels: mData.labels,
+                datasets: [
+                    {
+                        label: 'Receitas',
+                        data: mData.income,
+                        backgroundColor: '#16a34a'
+                    },
+                    {
+                        label: 'Despesas',
+                        data: mData.expense,
+                        backgroundColor: '#dc2626'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}
+
