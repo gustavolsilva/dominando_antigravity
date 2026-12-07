@@ -1,0 +1,199 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Importar CSV | Meus Gastos{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 mb-1 fw-bold">Importar Extrato / Fatura (CSV)</h1>
+    <p class="text-muted mb-0 small">Envie seu arquivo CSV, mapeie as colunas e revise a categorização automática antes de salvar.</p>
+</div>
+
+{% if step == 'upload' %}
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card p-4">
+            <h2 class="h6 fw-bold mb-3">Etapa 1: Selecionar Arquivo</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="upload">
+                <div class="mb-3">
+                    <label class="form-label">Arquivo CSV</label>
+                    <input type="file" name="csv_file" accept=".csv,text/csv" class="form-control" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Separador de colunas</label>
+                    <select name="delimiter" class="form-select">
+                        <option value=",">Vírgula ( , )</option>
+                        <option value=";">Ponto e vírgula ( ; )</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-arrow-right-circle me-1"></i>Ler Colunas
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% elif step == 'map' %}
+<div class="card p-4 mb-4">
+    <h2 class="h6 fw-bold mb-3">Etapa 2: Mapear Colunas</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="preview">
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label class="form-label">Coluna de Data</label>
+                <select name="date_col" class="form-select">
+                    {% for h in headers %}
+                        <option value="{{ forloop.counter0 }}" {% if forloop.counter0 == guess_date %}selected{% endif %}>{{ h }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Coluna de Descrição</label>
+                <select name="desc_col" class="form-select">
+                    {% for h in headers %}
+                        <option value="{{ forloop.counter0 }}" {% if forloop.counter0 == guess_desc %}selected{% endif %}>{{ h }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Coluna de Valor</label>
+                <select name="amount_col" class="form-select">
+                    {% for h in headers %}
+                        <option value="{{ forloop.counter0 }}" {% if forloop.counter0 == guess_amount %}selected{% endif %}>{{ h }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Interpretação do Valor</label>
+                <select name="amount_mode" class="form-select">
+                    <option value="signed">Negativo = Despesa / Positivo = Receita</option>
+                    <option value="all_expense">Todos como Despesa (ex.: fatura de cartão)</option>
+                    <option value="all_income">Todos como Receita</option>
+                </select>
+            </div>
+        </div>
+
+        {% if sample %}
+        <div class="mb-4">
+            <div class="small text-muted fw-semibold mb-2">Amostra das primeiras linhas:</div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            {% for h in headers %}<th>{{ h }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in sample %}
+                            <tr>
+                                {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'finance:csv_import' %}" class="btn btn-outline-secondary">Voltar</a>
+            <button type="submit" class="btn btn-primary">Pré-visualizar Importação</button>
+        </div>
+    </form>
+</div>
+
+{% elif step == 'preview' %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <span class="badge bg-success fs-6">{{ new_count }} novo(s)</span>
+    <span class="badge bg-secondary fs-6">{{ duplicate_count }} duplicado(s) ignorado(s) por padrão</span>
+</div>
+
+{% if parse_errors %}
+<div class="alert alert-warning">
+    <strong>Algumas linhas foram ignoradas por erro de formato:</strong>
+    <ul class="mb-0 mt-1 small">
+        {% for err in parse_errors %}
+            <li>{{ err }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="confirm">
+    <div class="card p-0 overflow-hidden mb-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Importar</th>
+                        <th>Data</th>
+                        <th>Descrição</th>
+                        <th>Tipo</th>
+                        <th class="text-end">Valor</th>
+                        <th>Categoria Sugerida</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in preview_rows %}
+                        <tr class="{% if row.is_duplicate %}table-secondary text-muted{% endif %}">
+                            <td>
+                                <input type="checkbox" class="form-check-input" name="include_{{ forloop.counter0 }}" {% if not row.is_duplicate %}checked{% endif %}>
+                            </td>
+                            <td class="text-nowrap">{{ row.date }}</td>
+                            <td>{{ row.description }}</td>
+                            <td>
+                                {% if row.kind == 'income' %}
+                                    <span class="badge bg-success-subtle text-success">Receita</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger">Despesa</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-semibold">R$ {{ row.amount }}</td>
+                            <td style="min-width: 200px;">
+                                <select name="category_{{ forloop.counter0 }}" class="form-select form-select-sm">
+                                    <option value="">Sem Categoria</option>
+                                    {% for cat in categories %}
+                                        {% if cat.kind == row.kind %}
+                                            <option value="{{ cat.id }}" {% if row.suggested_category_id == cat.id %}selected{% endif %}>
+                                                {{ cat.name }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                {% if row.is_duplicate %}
+                                    <span class="badge bg-secondary">Duplicado</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">Novo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Nenhuma linha válida encontrada.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'finance:csv_import' %}" class="btn btn-outline-secondary">Cancelar</a>
+        {% if preview_rows %}
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-lg me-1"></i>Confirmar Importação
+            </button>
+        {% endif %}
+    </div>
+</form>
+{% endif %}
+{% endblock %}
+

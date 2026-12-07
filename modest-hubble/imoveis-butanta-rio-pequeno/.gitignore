@@ -1,0 +1,47 @@
+# Ambiente virtual e Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Credenciais e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+
+# Banco de dados local e uploads dinâmicos
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-journal
+uploads/*
+!uploads/.gitkeep
+
+# Logs e temporários
+logs/
+*.log
+tmp/
+*.tmp
+
+# Binários e build
+dist/
+build/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Sistema operacional e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

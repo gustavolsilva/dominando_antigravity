@@ -1,0 +1,25 @@
+[project]
+name = "imoveis-butanta-rio-pequeno"
+version = "0.1.0"
+description = "Aplicação de venda e aluguel de casas nos bairros das regiões do Butantã e do Rio Pequeno (São Paulo - SP), com web scraping a cada 2 horas."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "jinja2>=3.1.4",
+    "python-multipart>=0.0.12",
+    "itsdangerous>=2.2.0",
+    "httpx>=0.28.0",
+    "beautifulsoup4>=4.12.3",
+    "apscheduler>=3.10.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

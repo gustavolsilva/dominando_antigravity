@@ -1,0 +1,154 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Categorias e Regras | Meus Gastos{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1 fw-bold">Categorias &amp; Regras</h1>
+        <p class="text-muted mb-0 small">Organize suas categorias e automatize a classificação por palavra-chave.</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="apply_rules">
+        <button type="submit" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-magic me-1"></i>Aplicar regras aos lançamentos sem categoria
+        </button>
+    </form>
+</div>
+
+<div class="row g-4">
+    <!-- Coluna Categorias -->
+    <div class="col-lg-6">
+        <div class="card p-3 mb-3">
+            <h2 class="h6 fw-bold mb-3">Nova Categoria</h2>
+            <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_category">
+                <div class="col-6">
+                    <label class="form-label small text-muted">Nome</label>
+                    {{ cat_form.name }}
+                </div>
+                <div class="col-4">
+                    <label class="form-label small text-muted">Tipo</label>
+                    {{ cat_form.kind }}
+                </div>
+                <div class="col-2">
+                    <label class="form-label small text-muted">Cor</label>
+                    {{ cat_form.color }}
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-primary btn-sm">Adicionar Categoria</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card p-3">
+            <h2 class="h6 fw-bold mb-3">Categorias Cadastradas</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                            <tr>
+                                <td>
+                                    <span class="color-dot" style="background-color: {{ cat.color }};"></span>
+                                    {{ cat.name }}
+                                </td>
+                                <td>
+                                    {% if cat.kind == 'income' %}
+                                        <span class="badge bg-success-subtle text-success">Receita</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger">Despesa</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <form method="post" class="d-inline" onsubmit="return confirm('Remover categoria? Os lançamentos ficarão Sem Categoria.');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_category">
+                                        <input type="hidden" name="category_id" value="{{ cat.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-muted small">Nenhuma categoria cadastrada.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Coluna Regras -->
+    <div class="col-lg-6">
+        <div class="card p-3 mb-3">
+            <h2 class="h6 fw-bold mb-3">Nova Regra de Auto-Categorização</h2>
+            <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_rule">
+                <div class="col-5">
+                    <label class="form-label small text-muted">Se descrição contém</label>
+                    {{ rule_form.keyword }}
+                </div>
+                <div class="col-5">
+                    <label class="form-label small text-muted">Categoria</label>
+                    {{ rule_form.category }}
+                </div>
+                <div class="col-2">
+                    <label class="form-label small text-muted">Prior.</label>
+                    {{ rule_form.priority }}
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-dark btn-sm">Adicionar Regra</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card p-3">
+            <h2 class="h6 fw-bold mb-3">Regras Ativas (ordem de prioridade)</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Prior.</th>
+                            <th>Palavra-chave</th>
+                            <th>Categoria</th>
+                            <th class="text-end">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rule in rules %}
+                            <tr>
+                                <td><span class="badge bg-light text-dark border">{{ rule.priority }}</span></td>
+                                <td><code>{{ rule.keyword }}</code></td>
+                                <td>
+                                    <span class="color-dot" style="background-color: {{ rule.category.color }};"></span>
+                                    {{ rule.category.name }}
+                                </td>
+                                <td class="text-end">
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_rule">
+                                        <input type="hidden" name="rule_id" value="{{ rule.id }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-muted small">Nenhuma regra cadastrada.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
