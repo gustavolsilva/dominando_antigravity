@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Imóveis Butantã &amp; Rio Pequeno — Casas e Apartamentos em São Paulo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body data-demo-email="{{ demo_email }}" data-demo-password="{{ demo_password }}">
+  <!-- Header -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#explorar" class="brand" id="brandHomeBtn">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5L12 3l9 7.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Butantã &amp; Rio Pequeno Imóveis</strong>
+          <small>Casas &amp; Apartamentos • Zona Oeste SP</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button type="button" class="nav-link active" id="navExploreBtn">Explorar Imóveis</button>
+        <button type="button" class="nav-link" data-quick-region="Butantã">Butantã</button>
+        <button type="button" class="nav-link" data-quick-region="Rio Pequeno">Rio Pequeno</button>
+      </nav>
+
+      <div class="nav-actions" id="navActions">
+        <button type="button" class="btn btn-primary" id="openAuthBtn">
+          Anunciar Imóvel
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main: Public Catalog View -->
+  <main id="catalogView">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="hero-pill">Especialista na Zona Oeste de SP</span>
+          <h1>Encontre sua próxima casa ou apartamento no <em>Butantã</em> e <em>Rio Pequeno</em></h1>
+          <p>
+            Casas, sobrados, apartamentos, coberturas e studios para compra ou locação com composição de custos
+            (condomínio e IPTU) e contato direto via WhatsApp.
+          </p>
+          <div class="hero-quick-tabs" role="group" aria-label="Finalidade rápida">
+            <button type="button" class="chip-tab active" data-transaction="">Todos</button>
+            <button type="button" class="chip-tab" data-transaction="venda">Comprar</button>
+            <button type="button" class="chip-tab" data-transaction="aluguel">Alugar</button>
+          </div>
+        </div>
+
+        <div class="hero-stats-card">
+          <div class="stat-item">
+            <span class="stat-value" id="statTotalCount">—</span>
+            <span class="stat-label">Imóveis disponíveis</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value">24</span>
+            <span class="stat-label">Bairros atendidos</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value">Direto</span>
+            <span class="stat-label">Contato via WhatsApp</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="filters-section">
+      <div class="container">
+        <form id="filterForm" class="filters-card" autocomplete="off">
+          <div class="filters-row">
+            <div class="field field-search">
+              <label for="filterSearch">Buscar</label>
+              <input type="text" id="filterSearch" placeholder="Ex.: piscina, próximo à USP, Bonfiglioli..." />
+            </div>
+
+            <div class="field">
+              <label for="filterTransaction">Finalidade</label>
+              <select id="filterTransaction">
+                <option value="">Venda e Aluguel</option>
+                <option value="venda">Venda</option>
+                <option value="aluguel">Aluguel</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterRegion">Região</label>
+              <select id="filterRegion">
+                <option value="">Butantã e Rio Pequeno</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterNeighborhood">Bairro</label>
+              <select id="filterNeighborhood">
+                <option value="">Todos os bairros</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterType">Tipo de imóvel</label>
+              <select id="filterType">
+                <option value="">Todos os tipos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filters-row filters-row-secondary">
+            <div class="field">
+              <label for="filterMinPrice">Preço mínimo (R$)</label>
+              <input type="number" id="filterMinPrice" min="0" step="500" placeholder="Ex.: 3000" />
+            </div>
+
+            <div class="field">
+              <label for="filterMaxPrice">Preço máximo (R$)</label>
+              <input type="number" id="filterMaxPrice" min="0" step="500" placeholder="Ex.: 1500000" />
+            </div>
+
+            <div class="field">
+              <label for="filterBedrooms">Quartos</label>
+              <select id="filterBedrooms">
+                <option value="">Qualquer</option>
+                <option value="1">1+ quarto</option>
+                <option value="2">2+ quartos</option>
+                <option value="3">3+ quartos</option>
+                <option value="4">4+ quartos</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterParking">Vagas</label>
+              <select id="filterParking">
+                <option value="">Qualquer</option>
+                <option value="1">1+ vaga</option>
+                <option value="2">2+ vagas</option>
+                <option value="3">3+ vagas</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterSource">Origem</label>
+              <select id="filterSource">
+                <option value="">Todas as origens</option>
+                <option value="anunciante">Anunciantes locais</option>
+                <option value="portal">Portais monitorados</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filterSort">Ordenar por</label>
+              <select id="filterSort">
+                <option value="recent">Mais recentes</option>
+                <option value="price_asc">Menor preço</option>
+                <option value="price_desc">Maior preço</option>
+                <option value="area_desc">Maior área (m²)</option>
+              </select>
+            </div>
+
+            <div class="filter-actions">
+              <button type="submit" class="btn btn-primary">Filtrar</button>
+              <button type="button" class="btn btn-ghost" id="clearFiltersBtn">Limpar</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Results Grid -->
+    <section class="catalog-section">
+      <div class="container">
+        <!-- Scraper Status Banner -->
+        <div class="scraper-banner" id="scraperBanner">
+          <div class="scraper-banner-main">
+            <div class="scraper-banner-title">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <strong>Monitoramento de Portais (a cada 2 horas)</strong>
+              <span class="scraper-meta muted" id="scraperMetaText">Carregando status da coleta...</span>
+            </div>
+            <div class="scraper-portals" id="scraperPortalsPills"></div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="runScraperBtn">
+            ↻ Atualizar ofertas agora
+          </button>
+        </div>
+
+        <div class="section-header">
+          <div>
+            <h2 id="resultsHeading">Imóveis disponíveis</h2>
+            <p class="muted" id="resultsSubtitle">Carregando imóveis...</p>
+          </div>
+        </div>
+
+        <div id="propertiesGrid" class="properties-grid"></div>
+
+        <div id="loadMoreWrapper" class="load-more-wrapper hidden">
+          <button type="button" class="btn btn-outline" id="loadMoreBtn">Carregar mais imóveis</button>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">🏡</div>
+          <h3>Nenhum imóvel encontrado com esses filtros</h3>
+          <p>Tente ampliar a faixa de preço ou escolher outro bairro do Butantã ou Rio Pequeno.</p>
+          <button type="button" class="btn btn-secondary" id="emptyResetBtn">Ver todos os imóveis</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Advertiser Dashboard View -->
+  <main id="dashboardView" class="dashboard-view hidden">
+    <div class="container">
+      <div class="dashboard-header">
+        <div>
+          <span class="hero-pill">Área do Anunciante</span>
+          <h2>Meus Imóveis Cadastrados</h2>
+          <p class="muted" id="dashboardUserInfo"></p>
+        </div>
+        <div class="dashboard-header-actions">
+          <button type="button" class="btn btn-ghost" id="backToCatalogBtn">← Voltar ao catálogo</button>
+          <button type="button" class="btn btn-primary" id="newPropertyBtn">+ Cadastrar Novo Imóvel</button>
+        </div>
+      </div>
+
+      <div class="dashboard-stats" id="dashboardStats"></div>
+      <div id="myPropertiesList" class="my-properties-list"></div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Casas Butantã &amp; Rio Pequeno</strong>
+        <p class="muted">Portal dedicado a compra e locação de casas na Zona Oeste de São Paulo.</p>
+      </div>
+      <div class="footer-note muted">
+        Bairros cobertos: Butantã, Jardim Bonfiglioli, City Butantã, Vila Indiana, Rio Pequeno, Vila São Francisco, Parque dos Príncipes, Jardim Esmeralda e região.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Property Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal modal-lg">
+      <button type="button" class="modal-close" data-close-modal="detailModal" aria-label="Fechar">&times;</button>
+      <div id="detailModalBody" class="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal modal-sm">
+      <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Fechar">&times;</button>
+      <div class="auth-header">
+        <h3 id="authModalTitle">Área do Anunciante</h3>
+        <p class="muted">Entre ou crie sua conta para cadastrar e gerenciar suas casas.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Entrar</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Criar conta</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginEmail">E-mail</label>
+          <input type="email" id="loginEmail" required placeholder="seu@email.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" required placeholder="Sua senha" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Entrar no Painel</button>
+
+        <div class="demo-box">
+          <span>Quer testar agora?</span>
+          <button type="button" class="btn-link" id="fillDemoBtn">Preencher conta demo</button>
+        </div>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <div class="field">
+          <label for="regName">Nome completo ou Imobiliária</label>
+          <input type="text" id="regName" required minlength="2" placeholder="Ex.: Maria Silva Imóveis" />
+        </div>
+        <div class="field">
+          <label for="regEmail">E-mail</label>
+          <input type="email" id="regEmail" required placeholder="contato@exemplo.com" />
+        </div>
+        <div class="field">
+          <label for="regWhatsapp">WhatsApp com DDD</label>
+          <input type="tel" id="regWhatsapp" required placeholder="(11) 99999-8888" />
+        </div>
+        <div class="field">
+          <label for="regPassword">Senha (mín. 6 caracteres)</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Crie uma senha" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Criar conta e anunciar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create / Edit Property Modal -->
+  <div class="modal-backdrop hidden" id="propertyFormModal" role="dialog" aria-modal="true" aria-labelledby="propertyFormTitle">
+    <div class="modal modal-lg">
+      <button type="button" class="modal-close" data-close-modal="propertyFormModal" aria-label="Fechar">&times;</button>
+      <div class="form-modal-header">
+        <h3 id="propertyFormTitle">Cadastrar Novo Imóvel</h3>
+        <p class="muted">Preencha os detalhes da casa e adicione fotos para atrair interessados.</p>
+      </div>
+
+      <form id="propertyForm" class="property-form">
+        <input type="hidden" id="propId" />
+
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="propTitle">Título do anúncio *</label>
+            <input type="text" id="propTitle" required minlength="5" maxlength="160" placeholder="Ex.: Sobrado amplo com quintal no Jardim Bonfiglioli" />
+          </div>
+
+          <div class="field">
+            <label for="propTransaction">Finalidade *</label>
+            <select id="propTransaction" required>
+              <option value="venda">Venda</option>
+              <option value="aluguel">Aluguel</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="propType">Tipo de imóvel *</label>
+            <select id="propType" required></select>
+          </div>
+
+          <div class="field">
+            <label for="propRegion">Região *</label>
+            <select id="propRegion" required></select>
+          </div>
+
+          <div class="field">
+            <label for="propNeighborhood">Bairro *</label>
+            <select id="propNeighborhood" required></select>
+          </div>
+
+          <div class="field span-2">
+            <label for="propAddressHint">Rua aproximada ou ponto de referência</label>
+            <input type="text" id="propAddressHint" maxlength="200" placeholder="Ex.: Próximo ao Metrô Butantã / Av. Escola Politécnica" />
+          </div>
+
+          <div class="field">
+            <label for="propPrice">Valor (R$) *</label>
+            <input type="number" id="propPrice" required min="1" step="0.01" placeholder="Ex.: 850000 ou 4500" />
+          </div>
+
+          <div class="field">
+            <label for="propIptu">IPTU mensal (R$)</label>
+            <input type="number" id="propIptu" min="0" step="0.01" value="0" />
+          </div>
+
+          <div class="field">
+            <label for="propCondo">Condomínio mensal (R$)</label>
+            <input type="number" id="propCondo" min="0" step="0.01" value="0" />
+          </div>
+
+          <div class="field">
+            <label for="propArea">Área construída (m²)</label>
+            <input type="number" id="propArea" min="0" step="1" value="120" />
+          </div>
+
+          <div class="field">
+            <label for="propBedrooms">Quartos</label>
+            <input type="number" id="propBedrooms" min="0" max="30" value="3" />
+          </div>
+
+          <div class="field">
+            <label for="propSuites">Suítes</label>
+            <input type="number" id="propSuites" min="0" max="30" value="1" />
+          </div>
+
+          <div class="field">
+            <label for="propBathrooms">Banheiros</label>
+            <input type="number" id="propBathrooms" min="0" max="30" value="2" />
+          </div>
+
+          <div class="field">
+            <label for="propParking">Vagas de garagem</label>
+            <input type="number" id="propParking" min="0" max="30" value="2" />
+          </div>
+
+          <div class="field span-2">
+            <label for="propWhatsapp">WhatsApp para contato deste imóvel (com DDD)</label>
+            <input type="tel" id="propWhatsapp" placeholder="(11) 99999-8888 (deixe vazio para usar o do seu perfil)" />
+          </div>
+
+          <div class="field span-2">
+            <label>Comodidades e diferenciais</label>
+            <div id="amenitiesCheckboxes" class="amenities-grid"></div>
+          </div>
+
+          <div class="field span-2">
+            <label for="propDescription">Descrição completa *</label>
+            <textarea id="propDescription" rows="4" required placeholder="Descreva os ambientes, reformas, iluminação, proximidade de transporte, escolas, USP, parques..."></textarea>
+          </div>
+
+          <!-- Existing photos (edit mode) -->
+          <div class="field span-2 hidden" id="existingPhotosSection">
+            <label>Fotos atuais do imóvel</label>
+            <div id="existingPhotosGrid" class="upload-preview-grid"></div>
+          </div>
+
+          <!-- Upload new photos -->
+          <div class="field span-2">
+            <label for="propPhotosInput" id="photosInputLabel">Fotos do imóvel (JPG, PNG ou WEBP — até 12 fotos)</label>
+            <div class="upload-dropzone" id="uploadDropzone">
+              <input type="file" id="propPhotosInput" accept="image/jpeg,image/png,image/webp" multiple />
+              <div class="dropzone-content">
+                <strong>Clique para escolher fotos</strong> ou arraste as imagens para aqui
+                <small>Selecione a foto de capa clicando em "Capa" na miniatura abaixo.</small>
+              </div>
+            </div>
+            <div id="newPhotosPreview" class="upload-preview-grid"></div>
+          </div>
+        </div>
+
+        <div class="form-modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="propertyFormModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="savePropertyBtn">Publicar Imóvel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
