@@ -25,7 +25,7 @@ O arquivo `GEMINI.md` na raiz define os padrões adotados nos projetos Python de
 | **`projeto_4/`** | **Live Cyber Security — Sistema de Inscrições** | Python, Flask, SQLite, HTML/CSS/JS | Evolução da landing page de Cyber Security com backend Flask, contagem regressiva em tempo real, inscrição via AJAX, geração de `.ics` / Google Agenda e painel do organizador (`/dashboard`). |
 | **`projeto_5/`** | **Gestão Financeira Pessoal (Django)** | Python, Django 6, SQLite | Aplicação de controle financeiro com categorias de despesas/receitas, importação CSV e regras de auto-categorização por palavras-chave. |
 | **`projeto_6/`** | **Finanças Pessoais — Dashboard** | Next.js 16, React 19, TypeScript, Drizzle ORM, Better-SQLite3, Recharts, Tailwind CSS, Vitest | Dashboard moderno de controle financeiro pessoal com gráficos interativos, orçamentos, validação com Zod, persistência em SQLite local e testes com Vitest. |
-| **`projeto_8/`** | **eBook: Arquitetura de Software na Era do Vibe Code** | React 19, Vite 6, TypeScript, Tailwind CSS 4, Radix UI, Supabase | Página de pré-lançamento de eBook com tema dark moderno, componentes Radix UI e integração com Supabase. |
+| **`projeto_8/`** | **eBook: Arquitetura de Software na Era do Vibe Code** | React 19, Vite 6, TypeScript, Tailwind CSS 4, shadcn/ui, Radix UI, Supabase | Página de pré-lançamento de eBook com tema *dark tech*, componentes `shadcn/ui`, formulário VIP e integração com Supabase (`ebook_leads` + RLS). |
 
 ---
 
