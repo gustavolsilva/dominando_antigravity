@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar IA Brasil — Notícias Relevantes do Mercado de IA</title>
+  <meta name="description" content="Feed clean com as notícias mais relevantes sobre o mercado de Inteligência Artificial no Brasil, atualizado automaticamente a cada 6 horas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" aria-label="Radar IA Brasil">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-dot"></span>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-title">Radar IA Brasil</span>
+          <span class="brand-subtitle">Mercado de Inteligência Artificial</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <label class="search-box" aria-label="Buscar notícias">
+          <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Buscar empresas, modelos, temas..."
+            autocomplete="off"
+          />
+        </label>
+
+        <button id="refresh-btn" class="btn btn-primary" type="button" title="Executar web scraping agora">
+          <svg class="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round"></path>
+            <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="btn-label">Atualizar</span>
+        </button>
+
+        <button id="theme-toggle" class="btn btn-icon" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+          <svg class="icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="intro-bar" aria-label="Status da curadoria">
+      <div class="intro-left">
+        <span class="live-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Coleta automática a cada {{ scrape_interval_hours }}h
+        </span>
+        <span id="last-updated-text" class="meta-text">Carregando status da coleta…</span>
+      </div>
+      <div class="intro-right">
+        <span id="next-run-text" class="meta-text"></span>
+        <button id="status-toggle" class="link-subtle" type="button">Ver fontes e coletas</button>
+      </div>
+    </section>
+
+    <section class="filters-panel" aria-label="Filtros do feed">
+      <div class="filter-row">
+        <div class="pills-scroll" id="category-pills" role="tablist" aria-label="Categorias">
+          <button class="pill active" data-category="all" type="button">Todas as áreas</button>
+          {% for cat in categories %}
+          <button class="pill" data-category="{{ cat }}" type="button">{{ cat }}</button>
+          {% endfor %}
+        </div>
+
+        <div class="sort-segmented" role="group" aria-label="Ordenação">
+          <button class="seg-btn active" data-sort="relevance" type="button">Mais relevantes</button>
+          <button class="seg-btn" data-sort="recent" type="button">Mais recentes</button>
+        </div>
+      </div>
+
+      <div class="source-row" id="source-pills" aria-label="Filtrar por portal">
+        <button class="source-chip active" data-source="all" type="button">
+          Todos os portais
+          <span class="chip-count" id="count-all">0</span>
+        </button>
+        {% for src in sources %}
+        <button class="source-chip" data-source="{{ src.slug }}" type="button">
+          <span class="source-dot" style="background-color: {{ src.accent }};"></span>
+          {{ src.name }}
+          <span class="chip-count" id="count-{{ src.slug }}">0</span>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Destaque principal (Hero editorial) -->
+    <section id="hero-section" class="hero-section hidden" aria-label="Destaque principal"></section>
+
+    <!-- Feed principal de notícias -->
+    <section class="feed-section" aria-label="Feed de notícias">
+      <div class="feed-header">
+        <h2 id="feed-heading" class="section-label">Radar do mercado</h2>
+        <span id="results-count" class="meta-text"></span>
+      </div>
+
+      <div id="news-grid" class="news-grid" aria-live="polite">
+        <!-- Skeleton inicial -->
+        <article class="card skeleton-card"><div class="sk-img"></div><div class="sk-body"><div class="sk-line short"></div><div class="sk-line"></div><div class="sk-line medium"></div></div></article>
+        <article class="card skeleton-card"><div class="sk-img"></div><div class="sk-body"><div class="sk-line short"></div><div class="sk-line"></div><div class="sk-line medium"></div></div></article>
+        <article class="card skeleton-card"><div class="sk-img"></div><div class="sk-body"><div class="sk-line short"></div><div class="sk-line"></div><div class="sk-line medium"></div></div></article>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <h3>Nenhuma notícia encontrada para este filtro</h3>
+        <p>Tente limpar a busca, selecionar outro portal ou clicar em <strong>Atualizar</strong> para coletar novas matérias.</p>
+        <button id="reset-filters-btn" class="btn btn-secondary" type="button">Limpar filtros</button>
+      </div>
+
+      <div class="load-more-wrap">
+        <button id="load-more-btn" class="btn btn-secondary hidden" type="button">Carregar mais notícias</button>
+      </div>
+    </section>
+
+    <!-- Painel discreto de transparência do scraper -->
+    <section id="scraper-panel" class="scraper-panel hidden" aria-label="Monitor de Web Scraping">
+      <div class="scraper-panel-header">
+        <div>
+          <h3>Monitor de Coletas (Web Scraping)</h3>
+          <p class="meta-text">Executado automaticamente todos os dias às 00h, 06h, 12h e 18h (horário de Brasília).</p>
+        </div>
+        <button id="close-status-btn" class="btn btn-secondary btn-sm" type="button">Fechar</button>
+      </div>
+      <div id="sources-health" class="sources-health-grid"></div>
+      <div id="runs-history" class="runs-history"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Radar IA Brasil</strong> · Agregação editorial automatizada dos principais portais brasileiros de tecnologia e IA.
+      </p>
+      <p class="meta-text">Todas as matérias abrem diretamente na publicação original com os devidos créditos.</p>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>
